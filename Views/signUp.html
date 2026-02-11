@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f2f2f2;
+      font-family: Arial, sans-serif;
+    }
+
+    .card {
+      width: 350px;
+      background: #ffffff;
+      border-radius: 6px;
+    }
+
+    .card-header {
+      background-color: #074d21;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    form {
+      padding: 20px;
+      padding-right: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 93%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #074d21;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #074d21;
+      color: white;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #074d21;
+    }
+  </style>
+</head>
+
+    <body>
+
+    <div class="card">
+       <div class="card-header">Sign Up</div>
+
+    <form id="signupForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required>
+
+        <label for="firstname">First Name</label>
+        <input type="text" id="firstname" name="firstname" required>
+
+        <label for="lastname">Last Name</label>
+        <input type="text" id="lastname" name="lastname" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit">Create Account</button>
+        <br><br>
+
+        <button type="button" onclick="window.location.href='/login'">Go to Login</button>
+    </form>
+
+<script>
+async function signup() {
+    const data = {
+        username: document.getElementById('username').value,
+        firstname: document.getElementById('firstname').value,
+        lastname: document.getElementById('lastname').value,
+        password: document.getElementById('password').value
+    };
+
+    try {
+        const response = await fetch('/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            localStorage.setItem('username', data.username);
+            alert('Signup successful!');
+            window.location.href = '/';
+        } else {
+            alert('Signup failed: ' + result.message);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Error occurred');
+    }
+}
+
+document.getElementById('signupForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    signup();
+});
+</script>

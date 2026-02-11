@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Private Chat</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f2f2f2;
+      font-family: Arial, sans-serif;
+    }
+
+    .card {
+      width: 550px;
+      background: #ffffff;
+      border-radius: 6px;
+    }
+
+    .card-header {
+      background-color: #074d21;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    form {
+      padding: 20px;
+      padding-right: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input {
+      width: 93%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 14px;  
+    }
+
+    input:focus {
+        outline: none; 
+        border-color:#074d21; 
+    }
+
+    button {
+        width :100%;
+        padding :10px; 
+        background-color:#074d21; 
+        color:white; 
+        border-radius :4px; 
+        font-size :15px; 
+        font-weight:bold; 
+        cursor:pointer; 
+    }
+    
+    button:hover{
+        background-color:#074d21; 
+    }
+    
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="card-header">Private Chat</div>
+
+    <form id="privateChatForm">
+        <div id="chat" style="height: 600px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 15px;"></div>
+        <input type="text" id="messageInput" name="messageInput" placeholder="Enter message">
+        <button type="button" onclick="sendMessage()">Send Message</button>
+        <button type="button" onclick="window.location.href='/'">Back to Home</button>
+    </form>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+  const currentUser = localStorage.getItem('username');
+  const otherUser = localStorage.getItem('PrivRoomDmuser');
+  const roomId = localStorage.getItem('PrivRoom');
+
+  socket.emit('joinPrivateRoom', { userA: currentUser, userB: otherUser });
+
+  const chatDiv = document.getElementById('chat');
+
+  function sendMessage() {
+      const messageInput = document.getElementById('messageInput');
+      const message = messageInput.value.trim();
+      if (!message) return;
+
+      socket.emit('sendPrivateMessage', {
+          from_user: currentUser,
+          to_user: otherUser,
+          message
+      });
+
+      messageInput.value = '';
+  }
+
+socket.on('receive_message', (msg) => {
+    if (msg.roomId !== roomId) return; 
+
+    const messageBox = document.createElement('div');
+    messageBox.textContent = `${msg.message}`; 
+    messageBox.style.padding = '5px 10px';
+    messageBox.style.borderRadius = '10px';
+    messageBox.style.maxWidth = '70%';
+    messageBox.style.clear = 'both';
+    messageBox.style.backgroundColor = msg.from_user === currentUser ? '#074d21' : '#e0e0e0';
+    messageBox.style.color = msg.from_user === currentUser ? 'white' : 'black';
+    messageBox.style.float = msg.from_user === currentUser ? 'right' : 'left';
+
+    chatDiv.appendChild(messageBox); 
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+});
+
+async function loadPreviousMessages() {
+    const chatDiv = document.getElementById('chat');
+    const currentUser = localStorage.getItem('username');
+    const otherUser = localStorage.getItem('PrivRoomDmuser');
+
+    const res = await fetch(`/prevMessagesPrivate?userA=${currentUser}&userB=${otherUser}`);
+    const messages = await res.json();
+
+    messages.forEach(msg => {
+        const messageBox = document.createElement('div');
+        messageBox.textContent = msg.message;
+        messageBox.style.padding = '5px 10px';
+        messageBox.style.margin = '5px';
+        messageBox.style.borderRadius = '10px';
+        messageBox.style.maxWidth = '70%';
+        messageBox.style.clear = 'both';
+        messageBox.style.backgroundColor = msg.from_user === currentUser ? '#074d21' : '#e0e0e0';
+        messageBox.style.color = msg.from_user === currentUser ? 'white' : 'black';
+        messageBox.style.float = msg.from_user === currentUser ? 'right' : 'left';
+
+        chatDiv.appendChild(messageBox);
+    });
+
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+
+loadPreviousMessages();
+
+</script>
+
+</body>
+</html>

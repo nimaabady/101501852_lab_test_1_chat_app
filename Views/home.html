@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Home</title>
+    <style>
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #074d21; 
+            color: white;
+            padding: 15px 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 10px;
+            background-color: #087c96;
+            color: white;
+            border-radius: 4px;
+            border-color: white;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .formButton {
+            width: 100%;
+            padding: 10px;
+            background-color: #074d21;
+            color: white;
+            border-radius: 4px;
+            border-color: white;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f2f2f2;
+            font-family: Arial, sans-serif;
+        }
+
+        form {
+        padding: 20px;
+        padding-right: 20px;
+        }
+
+        label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 14px;
+        }
+
+        input {
+        width: 93%;
+        padding: 8px;
+        margin-bottom: 15px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+        }
+
+        input:focus {
+        outline: none;
+        border-color: #074d21;
+        }
+
+        .card {
+            width: 350px;
+            background: #ffffff;
+            border-radius: 6px;
+        }
+
+        .card-header {
+            background-color: #074d21;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+    </style>
+<body>
+  <nav>
+    <div>Chat App</div>
+    <button style="position: absolute; right: 70px; top: 5px;" onclick="logout()">Logout</button>
+  </nav>
+  </br>
+  </br>
+
+  <div class="card">
+    <div class="card-header">Welcome to Chat App</div>
+    <form id="findDMForm">
+        <label for="input">Enter username or Room name</label>
+        <input type="text" id="input" name="input" required>
+        <button class="formButton" type="button" onclick="findPrivDM()">Find User</button>
+        </br>
+        <button class="formButton" type="button" onclick="findGroupDM()">Find Room</button>
+    </form>
+  </div>
+  
+</body>
+</html>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+
+    function logout() {
+    localStorage.removeItem('username');    
+    window.location.href = "/login";
+    }
+
+    async function findPrivDM() {
+
+        const user1 = localStorage.getItem('username');
+        const user2 = document.getElementById('input').value.trim();
+
+        try{
+        const res = await fetch(`/findUser?username=${user2}`);
+            if (!res.ok) {
+                if (res.status === 404) {
+                    alert("User not found");
+                    return;
+                } else {
+                    throw new Error("Server error");
+                }
+            }
+        } catch (error) {
+            alert("Error: " + error.message);
+            return;
+        }
+
+        const room = createPrivDM(user1, user2);
+
+        localStorage.setItem('PrivRoom', room);
+        localStorage.setItem('PrivRoomDmuser', user2);
+
+        socket.emit('joinPrivateRoom', { userA: user1, userB: user2 });
+
+        window.location.href = '/privateChat.html';
+        }
+
+        function createPrivDM(user1, user2) {
+        const sortedUsers = [user1, user2].sort();
+        return `${sortedUsers[0]}_${sortedUsers[1]}`;
+    }
+
+    async function findGroupDM() {
+        const user1 = localStorage.getItem('username');
+        const roomName = document.getElementById('input').value.trim();
+        localStorage.setItem('room', roomName);
+  
+        try{
+            const res = await fetch(`/findRoom?roomName=${roomName}`);
+                if (!res.ok) {
+                    if (res.status === 404) {
+                        alert("Room not found");
+                        return;
+                    } else {
+                        throw new Error("Server error");
+                    }
+                }
+        } catch (error) {
+            alert("Error: " + error.message);
+            return;
+        }
+
+        localStorage.setItem('GroupRoom', roomName);
+        window.location.href = '/groupChat.html';
+    }
+</script>
